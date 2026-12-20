@@ -166,14 +166,24 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
 .char-count { position:absolute; bottom:10px; right:12px; font-family:var(--font-mono); font-size:10px; color:var(--muted); pointer-events:none; }
 .char-count.warn { color:var(--accent); }
 </style>
+<link rel="stylesheet" href="css/cyber.css"/>
+<link rel="stylesheet" href="css/soft.css"/>
+<link rel="stylesheet" href="css/sparkle.css"/>
 </head>
 <body>
 
-<button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+<button class="theme-toggle" onclick="toggleTheme()" title="Toggle light / dark">☾</button>
 
-<div class="deco-blob a"></div>
-<div class="deco-blob b"></div>
-<div class="deco-blob c"></div>
+<button class="lang-toggle" id="langToggle" onclick="toggleLang()" title="EN / SR">EN</button>
+<svg class="deco deco-star" viewBox="0 0 200 200" aria-hidden="true">
+  <ellipse cx="100" cy="100" rx="96" ry="34" transform="rotate(-24 100 100)" fill="none" stroke="currentColor" stroke-width="2"/>
+  <ellipse cx="100" cy="100" rx="96" ry="34" transform="rotate(24 100 100)" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/>
+  <g transform="translate(160 22) scale(.16)"><polygon class="mini m1" points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="#4ecdc4"/></g>
+  <g transform="translate(14 150) scale(.13)"><polygon class="mini m2" points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="#ff6b35"/></g>
+  <g transform="translate(150 168) scale(.11)"><polygon class="mini m3" points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="#c77dff"/></g>
+  <polygon class="star-core" points="100,18 113,87 182,100 113,113 100,182 87,113 18,100 87,87" fill="#6622FF"/>
+</svg>
+<svg class="deco deco-star-sm" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="currentColor"/></svg>
 
 <div class="page">
   <div class="badge fade-in"><span class="dot-live"></span>blipbox</div>
@@ -182,12 +192,13 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
   <div class="chips fade-in delay-2" id="chips"></div>
   <a class="kofi-btn fade-in delay-3" id="kofiBtn" href="#" target="_blank" rel="noopener"></a>
 
-  <div class="section-label fade-in delay-3"><span class="num">01</span>send a blip</div>
+  <div class="section-label fade-in delay-3"><span data-i18n="send_a_blip">send a blip</span></div>
 
   <div class="card fade-in delay-4">
-    <label class="field-label" for="msg">your message</label>
+    <label class="field-label" for="msg" data-i18n="your_message">your message</label>
     
     <!-- char counter wrapper -->
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0"/>
     <div class="char-wrap">
       <textarea id="msg" style="padding-bottom:28px"></textarea>
       <span class="char-count" id="charCount">0 / 500</span>
@@ -195,50 +206,50 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
 
     <div style="margin-top:20px">
       <label class="field-label">
-        draw something
-        <span style="color:var(--accent3);font-size:10px">// optional (auto-saves locally)</span>
+        <span data-i18n="draw_something">draw something</span> <span style="color:var(--accent3);font-size:10px" data-i18n="optional">// optional (auto-saves locally)</span>
       </label>
 
       <div class="studio">
         <!-- ROW 1: brushes -->
         <div class="studio-toolbar" id="brushToolbar">
-          <button class="brush-btn active" data-tool="pen"        onclick="setTool('pen')">        <span class="bicon">🖊</span>pen</button>
-          <button class="brush-btn"        data-tool="pencil"     onclick="setTool('pencil')">     <span class="bicon">✏️</span>pencil</button>
-          <button class="brush-btn"        data-tool="marker"     onclick="setTool('marker')">     <span class="bicon">🖍</span>marker</button>
-          <button class="brush-btn"        data-tool="crayon"     onclick="setTool('crayon')">     <span class="bicon">🎨</span>crayon</button>
-          <button class="brush-btn"        data-tool="watercolor" onclick="setTool('watercolor')"> <span class="bicon">💧</span>water</button>
-          <button class="brush-btn"        data-tool="spray"      onclick="setTool('spray')">      <span class="bicon">💨</span>spray</button>
-          <button class="brush-btn"        data-tool="pixel"      onclick="setTool('pixel')">      <span class="bicon">🟦</span>pixel</button>
-          <button class="brush-btn"        data-tool="bucket"     onclick="setTool('bucket')">     <span class="bicon">🪣</span>fill</button>
+          <button class="brush-btn active" data-tool="pen"        onclick="setTool('pen')">        <span class="bicon">✒</span>pen</button>
+          <button class="brush-btn"        data-tool="pencil"     onclick="setTool('pencil')">     <span class="bicon">✎</span>pencil</button>
+          <button class="brush-btn"        data-tool="marker"     onclick="setTool('marker')">     <span class="bicon">▌</span>marker</button>
+          <button class="brush-btn"        data-tool="crayon"     onclick="setTool('crayon')">     <span class="bicon">▒</span>crayon</button>
+          <button class="brush-btn"        data-tool="watercolor" onclick="setTool('watercolor')"> <span class="bicon">≈</span>water</button>
+          <button class="brush-btn"        data-tool="spray"      onclick="setTool('spray')">      <span class="bicon">∴</span>spray</button>
+          <button class="brush-btn"        data-tool="pixel"      onclick="setTool('pixel')">      <span class="bicon">▦</span>pixel</button>
+          <button class="brush-btn"        data-tool="bucket"     onclick="setTool('bucket')">     <span class="bicon">◧</span>fill</button>
           <div class="tb-sep"></div>
-          <button class="brush-btn"        data-tool="line"       onclick="setTool('line')">       <span class="bicon">📏</span>line</button>
-          <button class="brush-btn"        data-tool="rect"       onclick="setTool('rect')">       <span class="bicon">⬜</span>rect</button>
-          <button class="brush-btn"        data-tool="circle"     onclick="setTool('circle')">     <span class="bicon">⭕</span>circle</button>
-          <button class="brush-btn"        data-tool="text"       onclick="setTool('text')">       <span class="bicon">🔤</span>text</button>
+          <button class="brush-btn"        data-tool="line"       onclick="setTool('line')">       <span class="bicon">╱</span>line</button>
+          <button class="brush-btn"        data-tool="rect"       onclick="setTool('rect')">       <span class="bicon">▭</span>rect</button>
+          <button class="brush-btn"        data-tool="circle"     onclick="setTool('circle')">     <span class="bicon">○</span>circle</button>
+          <button class="brush-btn"        data-tool="text"       onclick="setTool('text')">       <span class="bicon">T</span>text</button>
           <div class="tb-sep"></div>
           <button class="brush-btn"        data-tool="select"     onclick="setTool('select')">     <span class="bicon">⬚</span>select</button>
-          <button class="brush-btn"        data-tool="picker"     onclick="setTool('picker')">     <span class="bicon">💉</span>pick</button>
+          <button class="brush-btn"        data-tool="picker"     onclick="setTool('picker')">     <span class="bicon">◉</span>pick</button>
           <button class="brush-btn"        data-tool="eraser"     onclick="setTool('eraser')">     <span class="bicon">◻</span>eraser</button>
         </div>
 
-        <!-- ROW 2: Options (Size, Color, Undo, Zoom) -->
-        <div class="studio-options">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <!-- ROW 2: Options (two balanced rows) -->
+        <div class="studio-options opts-grid">
+          <div class="opt-row">
             <span class="opt-label">size</span>
             <input type="range" class="size-slider" id="brushSize" min="1" max="40" value="6"/>
-            <span class="opt-label" style="width:16px;text-align:center;" id="sizeVal">6</span>
-            <span class="opt-label" style="margin-left:4px">brush</span>
-            <input type="color" id="colorPicker" value="#2d2013"/>
-            <span class="opt-label" style="margin-left:4px">bg</span>
-            <input type="color" id="bgColorPicker" value="#fffdf8" title="Canvas Background Color" onchange="renderAllLayers(); debounceSaveLocal();"/>
+            <span class="opt-label size-val" id="sizeVal">6</span>
+            <span class="opt-pair"><span class="opt-label">brush</span><input type="color" id="colorPicker" value="#2d2013"/></span>
+            <span class="opt-pair"><span class="opt-label">bg</span><input type="color" id="bgColorPicker" value="#fffdf8" title="Canvas Background Color" onchange="renderAllLayers(); debounceSaveLocal();"/></span>
           </div>
-          <div style="display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;">
-            <button class="act-btn" onclick="setZoom(-0.25)" title="Zoom Out">🔍-</button>
-            <button class="act-btn" onclick="setZoom(0)" title="Reset Zoom" id="zoomVal">100%</button>
-            <button class="act-btn" onclick="setZoom(0.25)" title="Zoom In">🔍+</button>
-            <div class="tb-sep" style="height:20px"></div>
-            <button class="act-btn" id="undoBtn" onclick="undo()" title="Ctrl+Z">↩</button>
-            <button class="act-btn" id="redoBtn" onclick="redo()" title="Ctrl+Y">↪</button>
+          <div class="opt-row">
+            <div class="opt-group">
+              <button class="act-btn" onclick="setZoom(-0.25)" title="Zoom Out">−</button>
+              <button class="act-btn" onclick="setZoom(0)" title="Reset Zoom" id="zoomVal">100%</button>
+              <button class="act-btn" onclick="setZoom(0.25)" title="Zoom In">+</button>
+            </div>
+            <div class="opt-group">
+              <button class="act-btn" id="undoBtn" onclick="undo()" title="Ctrl+Z">↩</button>
+              <button class="act-btn" id="redoBtn" onclick="redo()" title="Ctrl+Y">↪</button>
+            </div>
             <button class="act-btn danger" onclick="clearActiveLayer()">× clear</button>
           </div>
         </div>
@@ -248,7 +259,7 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
 
         <!-- ROW 4: layers toggle -->
         <div class="studio-options" style="border-top:none">
-          <button class="act-btn" onclick="toggleLayers()" id="layersToggle">🗂 layers</button>
+          <button class="act-btn" onclick="toggleLayers()" id="layersToggle">≡ <span data-i18n="layers">layers</span></button>
         </div>
 
         <!-- canvas area -->
@@ -266,21 +277,21 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
         <!-- layers panel -->
         <div class="layers-panel" id="layersPanel">
           <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid var(--border);background:var(--bg2);flex-wrap:wrap;">
-            <span class="opt-label" style="flex:1; min-width:120px;">🗂 layers (top = front)</span>
+            <span class="opt-label" style="flex:1; min-width:120px;">≡ <span data-i18n="layers_hdr">layers (top = front)</span> · <span data-i18n="drag_hint">drag ☰ to reorder</span></span>
             <button class="act-btn" onclick="addLayer()">+ add</button>
             <button class="act-btn" onclick="mergeDown()" title="Merge active layer with the one beneath it">⇩ merge down</button>
           </div>
           <div id="layerList"></div>
         </div>
       </div>
-      <p class="canvas-hint">// Ctrl+Z undo · drag ☰ to reorder · tools are pixel-perfect accurate to your cursor!</p>
+      <p class="canvas-hint" data-i18n="hint">// Ctrl+Z undo · pixel-accurate cursor</p>
     </div>
 
     <div class="submit-row" style="margin-top:16px">
-      <p class="anon-note">you're <strong>anonymous</strong> by default.<br/>only i'll see this 🤝<br/><span style="opacity:0.6;font-size:9px;">(drawings are temporarily processed via ImgBB)</span></p>
+      <p class="anon-note"><span data-i18n="anon" data-html="1">you're <strong>anonymous</strong> by default.<br/>only i'll see this</span><br/><span class="imgbb-note" data-i18n="imgbb">(drawings are hosted on ImgBB and auto-deleted after 24h)</span></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="act-btn" onclick="saveDrawingImage()" title="save drawing as image">💾 save drawing</button>
-        <button class="submit-btn" id="submitBtn" onclick="submitBlip()">send blip 📬</button>
+        <button class="act-btn" onclick="saveDrawingImage()" title="save drawing as image">↓ <span data-i18n="save_drawing">save drawing</span></button>
+        <button class="submit-btn" id="submitBtn" onclick="submitBlip()"><span data-i18n="send">send blip</span> →</button>
       </div>
     </div>
     <div class="status" id="status"></div>
@@ -291,22 +302,22 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
 <!-- drawing preview modal -->
 <div class="preview-modal" id="previewModal">
   <div class="preview-box">
-    <h3>📬 ready to send?</h3>
+    <h3 data-i18n="ready">ready to send?</h3>
     <img class="preview-img" id="previewImg" src="" alt="your drawing" />
     <div class="preview-actions">
-      <button class="act-btn" onclick="saveDrawingImage()">💾 save image</button>
-      <button class="act-btn" onclick="closePreview()">← edit more</button>
-      <button class="submit-btn" onclick="doSend()">send blip 📬</button>
+      <button class="act-btn" onclick="saveDrawingImage()">↓ <span data-i18n="save_img">save image</span></button>
+      <button class="act-btn" onclick="closePreview()">← <span data-i18n="edit_more">edit more</span></button>
+      <button class="submit-btn" onclick="doSend()"><span data-i18n="send">send blip</span> →</button>
     </div>
   </div>
 </div>
 
 <div class="send-anim" id="sendAnim">
-  <div class="send-rocket">🚀</div>
+  <div class="send-rocket"><svg width="56" height="56" viewBox="0 0 100 100"><polygon points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="#6622FF"/></svg></div>
   <p id="sendAnimMsg">sending your blip...</p>
 </div>
 
-  <div class="footer fade-in delay-5"><p>blipbox — messages go straight to me ✌</p></div>
+  <div class="footer fade-in delay-5"><p data-i18n="footer">blipbox — messages go straight to me</p></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -320,7 +331,7 @@ function toggleTheme() {
   document.body.classList.toggle('dark-theme');
   const isDark = document.body.classList.contains('dark-theme');
   localStorage.setItem('blipbox_theme', isDark ? 'dark' : 'light');
-  document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+  document.querySelector('.theme-toggle').textContent = isDark ? '☀' : '☾';
 }
 if(localStorage.getItem('blipbox_theme') === 'dark') toggleTheme();
 
@@ -341,14 +352,14 @@ let zoomLevel = 1;
 
 // Dynamically scale inner dimensions to force proper scrolling within the wrapper
 function updateZoomLayout() {
-  const wrapW = wrap.clientWidth; 
+  const wrapW = wrap.clientWidth;
   if (!wrapW) return;
-  // Account for the 16px padding on both sides in the scroller
-  const safeW = wrapW - 32; 
-  // Base width corresponds to 100% Zoom (capped at 480 logical pixels)
-  const baseW = Math.min(480, safeW); 
-  const baseH = baseW * (320 / 480);
-  
+  const PAD = 16;                         // even padding on all four sides at 100%
+  const baseW = Math.max(120, wrapW - PAD * 2);
+  const baseH = baseW * (canvasH / canvasW);
+  // viewport height = canvas height + padding (+ its own bottom border) so nothing is clipped at 100%
+  const borderY = wrap.offsetHeight - wrap.clientHeight;
+  wrap.style.height = Math.round(baseH + PAD * 2 + borderY) + 'px';
   inner.style.width = (baseW * zoomLevel) + 'px';
   inner.style.height = (baseH * zoomLevel) + 'px';
 }
@@ -363,6 +374,21 @@ function setZoom(dz) {
 
 // Keep it accurate if window resizes (like rotating a phone)
 window.addEventListener('resize', updateZoomLayout);
+if (window.ResizeObserver) new ResizeObserver(updateZoomLayout).observe(document.querySelector('.studio'));
+window.addEventListener('load', updateZoomLayout);
+updateZoomLayout();
+
+// two-finger pan (one finger always draws, so panning a zoomed canvas needs two)
+(function(){
+  let last = null;
+  wrap.addEventListener('touchmove', e => {
+    if (e.touches.length !== 2) { last = null; return; }
+    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    if (last) { wrap.scrollLeft -= mx - last.x; wrap.scrollTop -= my - last.y; }
+    last = { x: mx, y: my }; e.preventDefault();
+  }, { passive: false });
+  wrap.addEventListener('touchend', () => { last = null; });
+})();
 
 // ── LAYERS ────────────────────────────────────────────────────
 let layers = []; 
@@ -921,7 +947,7 @@ msgEl.addEventListener('input', () => {
 });
 
 function saveDrawingImage() {
-  if (!hasDrawn) { alert('draw something first! 🎨'); return; }
+  if (!hasDrawn) { showStatus('error', t('draw_first')); return; }
   const flat = getFlatCanvas();
   const link = document.createElement('a'); link.download = 'blipbox-drawing.png'; link.href = flat.toDataURL('image/png'); link.click();
 }
@@ -929,7 +955,7 @@ function saveDrawingImage() {
 
 function submitBlip() {
   const msg = msgEl.value.trim();
-  if (!msg) { showStatus('error', '✗ write something first!'); return; }
+  if (!msg) { showStatus('error', t('write_first')); return; }
   
   if (selState) commitSelection();
 
@@ -941,35 +967,45 @@ function submitBlip() {
 
 function closePreview() { document.getElementById('previewModal').classList.remove('open'); }
 
+const COOLDOWN_MS = 30000;
 async function doSend() {
   closePreview();
   const msg = msgEl.value.trim();
-  const btn = document.getElementById('submitBtn'); btn.disabled = true;
+  if (!msg) return;
+  // honeypot: bots fill the hidden field. pretend it worked, send nothing.
+  if (document.getElementById('website').value) { showStatus('success', t('sent')); msgEl.value=''; return; }
+  // cooldown: one blip per 30s per browser
+  let last = 0; try { last = +localStorage.getItem('blipbox_last') || 0; } catch(e) {}
+  const wait = COOLDOWN_MS - (Date.now() - last);
+  if (wait > 0) { showStatus('error', t('cooldown').replace('{s}', Math.ceil(wait/1000))); return; }
 
+  const btn = document.getElementById('submitBtn'); btn.disabled = true;
   const card = document.querySelector('.card');
   const sendAnim = document.getElementById('sendAnim');
-  const cardContent = card.innerHTML;
-  card.innerHTML = ''; card.appendChild(sendAnim);
+  // hide the card instead of destroying it, so every listener keeps working after a send
+  card.style.display = 'none';
+  card.parentNode.insertBefore(sendAnim, card.nextSibling);
   sendAnim.classList.add('show');
-  document.getElementById('sendAnimMsg').textContent = 'uploading...';
+  document.getElementById('sendAnimMsg').textContent = t('uploading');
 
   let drawingUrl = 'no drawing';
   if (hasDrawn) {
     const base64 = getFlatCanvas().toDataURL('image/png').split(',')[1];
     try {
       const form = new FormData(); form.append('image', base64);
-      const res  = await fetch(`https://api.imgbb.com/1/upload?key=${BLIPBOX_CONFIG.imgbb.apiKey}`, {method:'POST',body:form});
+      const res  = await fetch(`https://api.imgbb.com/1/upload?expiration=${expSeconds()}&key=${BLIPBOX_CONFIG.imgbb.apiKey}`, {method:'POST',body:form});
       const data = await res.json();
       if (data.success) drawingUrl = data.data.url;
     } catch(e) { drawingUrl = '(upload failed)'; }
   }
 
-  document.getElementById('sendAnimMsg').textContent = 'sending your blip...';
+  document.getElementById('sendAnimMsg').textContent = t('sending');
 
   try {
     await emailjs.send( BLIPBOX_CONFIG.emailjs.serviceId, BLIPBOX_CONFIG.emailjs.templateId, { message: msg, drawing: drawingUrl, sent_at: new Date().toUTCString() } );
-    card.innerHTML = cardContent;
-    showStatus('success', "📬 blip sent! i'll see it.");
+    try { localStorage.setItem('blipbox_last', String(Date.now())); } catch(e) {}
+    sendAnim.classList.remove('show'); card.style.display = '';
+    showStatus('success', t('sent'));
     msgEl.value = '';
     countEl.textContent = '0 / 500';
     layers.forEach(l => l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height));
@@ -977,8 +1013,8 @@ async function doSend() {
     renderAllLayers(); saveHistory(); hasDrawn = false;
     fireConfetti();
   } catch(e) {
-    card.innerHTML = cardContent;
-    showStatus('error', `✗ failed: ${e.text||e.message||'unknown error'}`);
+    sendAnim.classList.remove('show'); card.style.display = '';
+    showStatus('error', `${t('failed')} ${e.text||e.message||'unknown error'}`);
   }
   btn.disabled = false;
 }
@@ -989,6 +1025,7 @@ function showStatus(type, html) {
 }
 
 function fireConfetti() {
+  if (window.sparkleBurst) { sparkleBurst(innerWidth/2, innerHeight/3, 26); setTimeout(()=>sparkleBurst(innerWidth*0.25, innerHeight/3.4, 14), 180); setTimeout(()=>sparkleBurst(innerWidth*0.75, innerHeight/3.4, 14), 320); }
   const cc = document.getElementById('confettiCanvas'); cc.style.display = 'block';
   cc.width = window.innerWidth; cc.height = window.innerHeight;
   const ctx = cc.getContext('2d');
@@ -1009,18 +1046,111 @@ function fireConfetti() {
 </script>
 
 <script>
-(function(){
-  const c=BLIPBOX_CONFIG,t=c.text;
-  document.getElementById('headline').innerHTML=`${t.headline_line1.split(' ')[0]} <span class="pop">${t.headline_line1.split(' ').slice(1).join(' ')}</span><br/><span class="pop2">${t.headline_line2}</span>`;
-  document.getElementById('subtitle').textContent=t.subtitle;
-  document.getElementById('msg').placeholder=t.placeholder;
-  document.getElementById('kofiBtn').href=c.links.kofi; document.getElementById('kofiBtn').textContent=t.kofi_label;
-  const chipsEl=document.getElementById('chips');
-  c.chips.forEach(chip=>{
-    const el=chip.link?document.createElement('a'):document.createElement('span'); el.className='chip';
-    if(chip.link){el.href=chip.link;el.target='_blank';el.rel='noopener';}
-    el.innerHTML=`<span class="icon">${chip.icon}</span> ${chip.label}`; chipsEl.appendChild(el);
+// ── LANGUAGE (EN / SR) ───────────────────────────────────────
+const I18N = {
+  en: {
+    send_a_blip:'send a blip', your_message:'your message', draw_something:'draw something',
+    optional:'// optional (auto-saves locally)', hint:'// Ctrl+Z undo · pixel-accurate cursor', layers_hdr:'layers (top = front)', drag_hint:'drag ☰ to reorder',
+    anon:"you're <strong>anonymous</strong> by default.<br/>only i'll see this", imgbb:'(drawings are hosted on ImgBB and auto-deleted after {t})',
+    save_drawing:'save drawing', send:'send blip', layers:'layers', ready:'ready to send?', save_img:'save image', edit_more:'edit more',
+    footer:'blipbox — messages go straight to me',
+    draw_first:'✗ draw something first!', write_first:'✗ write something first!', sent:"blip sent! i'll see it.",
+    cooldown:'✗ slow down — try again in {s}s', uploading:'uploading...', sending:'sending your blip...', failed:'✗ failed:'
+  },
+  sr: {
+    send_a_blip:'pošalji blip', your_message:'tvoja poruka', draw_something:'nacrtaj nešto',
+    optional:'// opciono (automatski se čuva lokalno)', hint:'// Ctrl+Z poništi · kursor tačan do na piksel', layers_hdr:'slojevi (gore = napred)', drag_hint:'prevuci ☰ za promenu redosleda',
+    anon:'ti si <strong>anoniman</strong> podrazumevano.<br/>samo ja ovo vidim', imgbb:'(crteži se čuvaju na ImgBB i automatski brišu posle {t})',
+    save_drawing:'sačuvaj crtež', send:'pošalji blip', layers:'slojevi', ready:'spreman za slanje?', save_img:'sačuvaj sliku', edit_more:'uredi još',
+    footer:'blipbox — poruke idu pravo meni',
+    draw_first:'✗ prvo nešto nacrtaj!', write_first:'✗ prvo nešto napiši!', sent:'blip poslat! videću ga.',
+    cooldown:'✗ polako — pokušaj ponovo za {s}s', uploading:'otpremanje...', sending:'šaljem tvoj blip...', failed:'✗ neuspešno:'
+  }
+};
+let LANG = 'en';
+try { const sv = localStorage.getItem('blipbox_lang'); LANG = sv || (/^(sr|hr|bs|sh)/i.test(navigator.language) ? 'sr' : 'en'); } catch(e) {}
+function expSeconds(){ const e = +(BLIPBOX_CONFIG.imgbb && BLIPBOX_CONFIG.imgbb.expirationSeconds); return Math.min(15552000, Math.max(60, e || 86400)); }
+function expLabel(){ const e = expSeconds(); if (e < 3600) return Math.round(e/60) + 'min'; if (e < 172800) return Math.round(e/3600) + 'h'; return Math.round(e/86400) + (LANG==='sr' ? ' dana' : ' days'); }
+function t(k){ return ((I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k).replace('{t}', expLabel()); }
+
+function renderConfigText(){
+  const c = BLIPBOX_CONFIG;
+  const tx = (LANG==='sr' && c.text_sr) ? c.text_sr : c.text;
+  const l1 = tx.headline_line1.split(' ');
+  document.getElementById('headline').innerHTML = `${l1[0]} <span class="pop">${l1.slice(1).join(' ')}</span><br/><span class="pop2">${tx.headline_line2}</span>`;
+  document.getElementById('subtitle').textContent = tx.subtitle;
+  document.getElementById('msg').placeholder = tx.placeholder;
+  const k = document.getElementById('kofiBtn'); k.href = c.links.kofi; k.textContent = tx.kofi_label;
+  const chipsEl = document.getElementById('chips'); chipsEl.innerHTML = '';
+  c.chips.forEach(chip => {
+    const el = chip.link ? document.createElement('a') : document.createElement('span'); el.className = 'chip';
+    if (chip.link) { el.href = chip.link; el.target = '_blank'; el.rel = 'noopener'; }
+    const label = (LANG==='sr' && chip.label_sr) ? chip.label_sr : chip.label;
+    const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = chip.icon; el.appendChild(ic); el.appendChild(document.createTextNode(' ' + label));
+    chipsEl.appendChild(el);
   });
+}
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (el.dataset.html) el.innerHTML = v; else el.textContent = v; });
+  document.getElementById('langToggle').textContent = LANG === 'sr' ? 'SR' : 'EN';
+  renderConfigText();
+}
+function toggleLang(){ LANG = LANG === 'en' ? 'sr' : 'en'; try { localStorage.setItem('blipbox_lang', LANG); } catch(e) {} applyLang(); }
+applyLang();
+</script>
+<!-- ============================================================
+     SPARKLE (twinkle field, tap bursts, cursor trail) — safe to delete
+     ============================================================ -->
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['#ffb830','#ff6b35','#4ecdc4','#c77dff','#ff6b6b','#4d96ff'];
+  const STAR = '<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="currentColor"/></svg>';
+  const rnd = (a,b) => a + Math.random()*(b-a);
+  const pick = () => COLORS[Math.floor(Math.random()*COLORS.length)];
+
+  // twinkling field
+  const field = document.createElement('div'); field.id = 'sparkleField'; document.body.prepend(field);
+  const n = innerWidth < 600 ? 12 : 24;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('span'); el.className = 'tw'; el.innerHTML = STAR;
+    const z = rnd(10, 24);
+    el.style.cssText = `left:${rnd(1,97)}%;top:${rnd(1,96)}%;width:${z}px;height:${z}px;color:${pick()};animation-duration:${rnd(2.6,5.6)}s;animation-delay:${-rnd(0,5)}s`;
+    field.appendChild(el);
+  }
+  if (reduce) { window.sparkleBurst = function(){}; return; }
+
+  const fx = document.createElement('div'); fx.id = 'sparkleFx'; document.body.appendChild(fx);
+  let active = 0;
+  function spawn(cls, x, y, size, color, vars, life) {
+    if (active > 60) return; active++;
+    const el = document.createElement('span'); el.className = cls; el.innerHTML = STAR;
+    el.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;color:${color};${vars||''}`;
+    fx.appendChild(el); setTimeout(() => { el.remove(); active--; }, life);
+  }
+  // burst (used for taps and after a blip is sent)
+  window.sparkleBurst = function(x, y, count) {
+    count = count || 8;
+    for (let i = 0; i < count; i++) {
+      const a = rnd(0, Math.PI*2), d = rnd(30, 90);
+      spawn('fx', x, y, rnd(7, 15), pick(), `--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${rnd(0,.08)}s`, 900);
+    }
+  };
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest && e.target.closest('button, a.chip, .kofi-btn, .swatch');
+    if (t && !e.target.closest('.studio-canvas-wrap')) sparkleBurst(e.clientX, e.clientY, 7);
+  });
+  // cursor trail (mouse only, never over the drawing area)
+  if (matchMedia('(pointer: fine)').matches) {
+    let last = 0;
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || e.buttons) return;
+      const now = performance.now(); if (now - last < 80) return; last = now;
+      if (e.target.closest && e.target.closest('.studio-canvas-wrap, textarea')) return;
+      spawn('tr', e.clientX + rnd(-6,6), e.clientY + rnd(-6,6), rnd(6, 12), pick(), '', 720);
+    });
+  }
 })();
 </script>
 </body>
