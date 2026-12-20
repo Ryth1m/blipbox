@@ -1,0 +1,68 @@
+/* ============================================================
+   css/sparkle.css — extra sparkle layer (loads after soft.css)
+   delete this file + its <link> + the "SPARKLE" script block to remove it all
+   ============================================================ */
+:root {
+  --star-yellow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41' fill='%23ffb830'/%3E%3C/svg%3E");
+  --star-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41' fill='%23ff6b35'/%3E%3C/svg%3E");
+  --star-teal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41' fill='%234ecdc4'/%3E%3C/svg%3E");
+  --star-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+@keyframes twinkle { 0%,100% { transform: scale(.55) rotate(0deg); opacity: .45; } 50% { transform: scale(1.1) rotate(25deg); opacity: 1; } }
+@keyframes shine { 0%,55% { left: -60%; } 100% { left: 130%; } }
+@keyframes textshine { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+@keyframes glowpulse { 0%,100% { box-shadow: 0 4px 10px rgba(255,107,53,.3); } 50% { box-shadow: 0 4px 18px rgba(255,184,48,.7); } }
+@keyframes fxfly { from { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.1) rotate(200deg); opacity: 0; } }
+@keyframes trail { from { opacity: .95; transform: translate(-50%,-50%) scale(1) rotate(0deg); } to { opacity: 0; transform: translate(-50%, calc(-50% + 24px)) scale(.15) rotate(140deg); } }
+
+/* twinkling star field behind everything */
+#sparkleField { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#sparkleField .tw { position: absolute; display: block; animation: twinkle 3.6s ease-in-out infinite; filter: drop-shadow(0 0 6px currentColor); }
+body:not(.dark-theme) #sparkleField .tw { opacity: .85; }
+#sparkleFx { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+#sparkleFx .fx { position: absolute; display: block; animation: fxfly .75s ease-out forwards; filter: drop-shadow(0 0 4px currentColor); }
+#sparkleFx .tr { position: absolute; display: block; animation: trail .7s ease-out forwards; }
+
+/* headline: sparkles on the yellow box + shimmering orange line */
+.headline .pop { position: relative; }
+.headline .pop::before { content: ''; position: absolute; top: -16px; right: -14px; width: 24px; height: 24px; background: var(--star-orange) center/contain no-repeat; animation: twinkle 2.4s ease-in-out infinite; }
+.headline .pop::after { content: ''; position: absolute; bottom: -10px; left: -14px; width: 15px; height: 15px; background: var(--star-teal) center/contain no-repeat; animation: twinkle 3s ease-in-out infinite .9s; }
+.headline .pop2 {
+  background: linear-gradient(100deg, var(--accent) 38%, #ffd27a 50%, var(--accent) 62%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent; animation: textshine 5s linear infinite;
+}
+body.dark-theme .headline .pop2 { background-image: linear-gradient(100deg, var(--accent) 38%, #ffe3b8 50%, var(--accent) 62%); }
+
+/* badge, section label, footer: little stars */
+.badge::after { content: ''; width: 10px; height: 10px; background: var(--star-white) center/contain no-repeat; animation: twinkle 2.2s ease-in-out infinite; }
+.section-label::before { content: ''; flex: none; width: 15px; height: 15px; background: var(--star-yellow) center/contain no-repeat; animation: twinkle 3s ease-in-out infinite; }
+.footer p::before, .footer p::after { content: ''; display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin: 0 8px; background: var(--star-yellow) center/contain no-repeat; animation: twinkle 3.2s ease-in-out infinite; }
+.footer p::after { background-image: var(--star-teal); animation-delay: 1.2s; }
+
+/* card: a sparkle on the corner */
+.card::after { content: ''; display: block; position: absolute; top: -15px; right: 26px; width: 30px; height: 30px; background: var(--star-yellow) center/contain no-repeat; filter: drop-shadow(0 0 8px rgba(255,184,48,.7)); animation: twinkle 3s ease-in-out infinite; pointer-events: none; }
+.preview-box { position: relative; }
+
+/* buttons: shimmer sweep + glow */
+.submit-btn { position: relative; overflow: hidden; }
+.submit-btn::after { content: ''; position: absolute; top: 0; left: -60%; width: 38%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: shine 4.2s ease-in-out infinite; pointer-events: none; }
+.submit-btn:disabled::after { display: none; }
+.brush-btn.active { animation: glowpulse 2.6s ease-in-out infinite; }
+.kofi-btn, .chip { position: relative; }
+.chip .icon { text-shadow: 0 0 10px currentColor; }
+
+/* hero star: glow + tiny orbiting sparkles */
+.deco-star { filter: drop-shadow(0 0 14px rgba(255,184,48,.6)); }
+.deco-star .mini { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
+.deco-star .mini.m2 { animation-delay: .8s; } .deco-star .mini.m3 { animation-delay: 1.6s; }
+.deco-star-sm { filter: drop-shadow(0 0 6px currentColor); animation: twinkle 2.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  #sparkleField .tw, .headline .pop::before, .headline .pop::after, .badge::after, .section-label::before, .footer p::before, .footer p::after,
+  .card::after, .submit-btn::after, .brush-btn.active, .deco-star .mini, .deco-star-sm { animation: none; }
+  .headline .pop2 { animation: none; background-position: 50% 0; }
+  .submit-btn::after { display: none; }
+  #sparkleFx { display: none; }
+}
+@media (max-width: 480px) { .card::after { right: 18px; width: 24px; height: 24px; top: -12px; } .headline .pop::before { width: 20px; height: 20px; right: -10px; } }
