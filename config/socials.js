@@ -18,25 +18,24 @@ const BLIPBOX_CONFIG = {
   // -- your links -------------------------------------------
   links: {
     kofi:    'https://ko-fi.com/ryth1ms',
-    youtube: '',
+    Instagram: 'https://instagram.com/k._.mark0',
     roblox:  'https://www.roblox.com/users/525456810/profile',
-    github:  '',
+    tiktok:  'https://www.tiktok.com/@ryth1m',
   },
 
   // -- chips ------------------------------------------------
   chips: [
-    { icon: '🧱', label: 'roblox modeller', link: '' },
-    { icon: '🎮', label: 'game dev',        link: '' },
-    { icon: '🔞', label: '19',        link: '' },
-    { icon: '✍️', label: 'writer',          link: '' },
-    { icon: '🤓', label: 'just a creator',  link: '' },
+    { icon: '🐍', label: 'Python dev', link: '' },
+    { icon: '🎙', label: 'Voice actor',        link: '' },
+    { icon: '🏐', label: '19',        link: '' },
+    { icon: '✍️', label: 'Writer',          
   ],
 
   // -- page text --------------------------------------------
   text: {
     headline_line1: 'hey! drop',
     headline_line2: 'me a blip.',
-    subtitle: `i'm Gaylover16. i build stuff in Roblox, make games,\nwrite stories, and post random things. this page is yours —\nask anything, say hi, or just draw something. 🎨`,
+    subtitle: `i'm Ryth1m / Marko. I make games in Roblox and in Python code,\nLoves sea bunnies, and do random things. this page is yours —\nask anything, say hi, or just draw something. 🎨`,
     placeholder: `ask me about anything really...`,
     kofi_label:  '☕ support me on ko-fi',
   },
