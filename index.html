@@ -169,13 +169,15 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
 <link rel="stylesheet" href="css/cyber.css"/>
 <link rel="stylesheet" href="css/soft.css"/>
 <link rel="stylesheet" href="css/sparkle.css"/>
+<link rel="stylesheet" href="css/studio.css"/>
 </head>
 <body>
 
 <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light / dark">☾</button>
 
 <button class="lang-toggle" id="langToggle" onclick="toggleLang()" title="EN / SR">EN</button>
-<svg class="deco deco-star" viewBox="0 0 200 200" aria-hidden="true">
+<button class="sfx-toggle" id="sfxToggle" onclick="toggleSfx()" title="sound off (click to turn on)">🔇</button>
+<svg id="heroStar" class="deco deco-star" viewBox="0 0 200 200" role="button" tabindex="0" aria-label="sparkle star">
   <ellipse cx="100" cy="100" rx="96" ry="34" transform="rotate(-24 100 100)" fill="none" stroke="currentColor" stroke-width="2"/>
   <ellipse cx="100" cy="100" rx="96" ry="34" transform="rotate(24 100 100)" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/>
   <g transform="translate(160 22) scale(.16)"><polygon class="mini m1" points="50,0 59,41 100,50 59,59 50,100 41,59 0,50 41,41" fill="#4ecdc4"/></g>
@@ -205,11 +207,20 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
     </div>
 
     <div style="margin-top:20px">
-      <label class="field-label">
-        <span data-i18n="draw_something">draw something</span> <span style="color:var(--accent3);font-size:10px" data-i18n="optional">// optional (auto-saves locally)</span>
-      </label>
+      <div class="draw-head">
+        <label class="field-label">
+          <span data-i18n="draw_something">draw something</span> <span style="color:var(--accent3);font-size:10px" data-i18n="optional">// optional (auto-saves locally)</span>
+        </label>
+        <button type="button" class="dice-btn" id="diceBtn" onclick="rollPrompt()" title="need an idea?"><span class="dice">🎲</span><span data-i18n="idea">need an idea?</span></button>
+      </div>
+      <p class="prompt-pill" id="promptPill" hidden></p>
 
-      <div class="studio">
+      <div class="studio" id="studio">
+        <div class="studio-fs-bar">
+          <span class="fs-title">✦ <span data-i18n="studio_mode">studio mode</span></span>
+          <span class="fs-actions"><button type="button" class="act-btn" id="fsSfx" onclick="toggleSfx()">🔇</button><button type="button" class="act-btn" onclick="toggleStudio(false)">✕ <span data-i18n="exit">exit</span></button></span>
+        </div>
+        <div class="studio-side">
         <!-- ROW 1: brushes -->
         <div class="studio-toolbar" id="brushToolbar">
           <button class="brush-btn active" data-tool="pen"        onclick="setTool('pen')">        <span class="bicon">✒</span>pen</button>
@@ -225,20 +236,31 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
           <button class="brush-btn"        data-tool="rect"       onclick="setTool('rect')">       <span class="bicon">▭</span>rect</button>
           <button class="brush-btn"        data-tool="circle"     onclick="setTool('circle')">     <span class="bicon">○</span>circle</button>
           <button class="brush-btn"        data-tool="text"       onclick="setTool('text')">       <span class="bicon">T</span>text</button>
+          <button class="brush-btn"        data-tool="stamp"      onclick="setTool('stamp')">      <span class="bicon">☺</span>stamp</button>
           <div class="tb-sep"></div>
           <button class="brush-btn"        data-tool="select"     onclick="setTool('select')">     <span class="bicon">⬚</span>select</button>
           <button class="brush-btn"        data-tool="picker"     onclick="setTool('picker')">     <span class="bicon">◉</span>pick</button>
           <button class="brush-btn"        data-tool="eraser"     onclick="setTool('eraser')">     <span class="bicon">◻</span>eraser</button>
         </div>
 
-        <!-- ROW 2: Options (two balanced rows) -->
+        <!-- stamp picker (shown while the stamp tool is active) -->
+        <div class="stamp-row" id="stampRow" hidden></div>
+
+        <!-- ROW 2: Options (three balanced rows) -->
         <div class="studio-options opts-grid">
           <div class="opt-row">
-            <span class="opt-label">size</span>
-            <input type="range" class="size-slider" id="brushSize" min="1" max="40" value="6"/>
-            <span class="opt-label size-val" id="sizeVal">6</span>
-            <span class="opt-pair"><span class="opt-label">brush</span><input type="color" id="colorPicker" value="#2d2013"/></span>
+            <label class="opt-slider"><span class="opt-label">size</span><input type="range" class="size-slider" id="brushSize" min="1" max="40" value="6"/><span class="opt-label size-val" id="sizeVal">6</span></label>
+            <label class="opt-slider"><span class="opt-label">opacity</span><input type="range" class="size-slider" id="brushOpacity" min="10" max="100" value="100"/><span class="opt-label size-val op-val" id="opVal">100%</span></label>
+          </div>
+          <div class="opt-row">
+            <span class="opt-pair"><span class="opt-label">brush</span><input type="color" id="colorPicker" value="#2d2013" title="Brush color (click for the full picker)"/></span>
             <span class="opt-pair"><span class="opt-label">bg</span><input type="color" id="bgColorPicker" value="#fffdf8" title="Canvas Background Color" onchange="renderAllLayers(); debounceSaveLocal();"/></span>
+            <div class="opt-group">
+              <button class="act-btn tgl" id="mirrorBtn" onclick="toggleMirror()" title="Mirror: every stroke is reflected across the center">|↔|</button>
+              <button class="act-btn tgl" id="flipBtn" onclick="toggleFlip()" title="Flip the view horizontally (your artwork is not changed)">⇄</button>
+              <button class="act-btn tgl on" id="pressBtn" onclick="togglePressure()" title="Stylus pressure (pen only)">✍</button>
+              <button class="act-btn tgl" id="fsBtn" onclick="toggleStudio()" title="Studio mode (fullscreen)">⛶</button>
+            </div>
           </div>
           <div class="opt-row">
             <div class="opt-group">
@@ -248,7 +270,7 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
             </div>
             <div class="opt-group">
               <button class="act-btn" id="undoBtn" onclick="undo()" title="Ctrl+Z">↩</button>
-              <button class="act-btn" id="redoBtn" onclick="redo()" title="Ctrl+Y">↪</button>
+              <button class="act-btn" id="redoBtn" onclick="redo()" title="Ctrl+Y / Ctrl+Shift+Z">↪</button>
             </div>
             <button class="act-btn danger" onclick="clearActiveLayer()">× clear</button>
           </div>
@@ -256,11 +278,14 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
 
         <!-- ROW 3: swatches -->
         <div class="studio-colors" id="swatchRow"></div>
+        <input type="color" id="customColor" class="custom-color-input" tabindex="-1" aria-label="custom color"/>
 
         <!-- ROW 4: layers toggle -->
-        <div class="studio-options" style="border-top:none">
+        <div class="studio-options layers-bar" style="border-top:none">
           <button class="act-btn" onclick="toggleLayers()" id="layersToggle">≡ <span data-i18n="layers">layers</span></button>
         </div>
+
+        </div><!-- /studio-side -->
 
         <!-- canvas area -->
         <div class="studio-canvas-wrap" id="canvasWrap">
@@ -268,6 +293,7 @@ input[type="color"] { width:28px; height:28px; border:2px solid var(--border); b
             <div class="canvas-inner" id="canvasInner">
                 <canvas id="drawCanvas"></canvas>
                 <canvas id="previewCanvas" class="preview-canvas"></canvas>
+                <div class="mirror-guide" id="mirrorGuide"></div>
                 <div class="brush-preview" id="brushPreview"></div>
                 <textarea class="text-input-overlay" id="textOverlay" rows="1"></textarea>
             </div>
@@ -351,25 +377,44 @@ const canvasW = 480, canvasH = 320;
 let zoomLevel = 1;
 
 // Dynamically scale inner dimensions to force proper scrolling within the wrapper
+let studioFull = false;
 function updateZoomLayout() {
   const wrapW = wrap.clientWidth;
   if (!wrapW) return;
   const PAD = 16;                         // even padding on all four sides at 100%
-  const baseW = Math.max(120, wrapW - PAD * 2);
-  const baseH = baseW * (canvasH / canvasW);
-  // viewport height = canvas height + padding (+ its own bottom border) so nothing is clipped at 100%
-  const borderY = wrap.offsetHeight - wrap.clientHeight;
-  wrap.style.height = Math.round(baseH + PAD * 2 + borderY) + 'px';
+  let baseW, baseH;
+  if (studioFull) {                       // studio mode: fit the whole canvas inside the available area
+    const ratio = canvasW / canvasH;
+    const availW = wrapW - PAD * 2, availH = wrap.clientHeight - PAD * 2;
+    baseW = Math.max(120, Math.min(availW, availH * ratio));
+    baseH = baseW / ratio;
+    wrap.style.height = '';
+  } else {
+    baseW = Math.max(120, wrapW - PAD * 2);
+    baseH = baseW * (canvasH / canvasW);
+    // viewport height = canvas height + padding (+ its own bottom border) so nothing is clipped at 100%
+    const borderY = wrap.offsetHeight - wrap.clientHeight;
+    wrap.style.height = Math.round(baseH + PAD * 2 + borderY) + 'px';
+  }
   inner.style.width = (baseW * zoomLevel) + 'px';
   inner.style.height = (baseH * zoomLevel) + 'px';
 }
-
+const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
+function applyZoomUI() { document.getElementById('zoomVal').textContent = Math.round(zoomLevel * 100) + '%'; }
+// zoom while keeping the point under (cx,cy) fixed on screen (pinch, ctrl+wheel, buttons)
+function zoomAt(cx, cy, nz) {
+  nz = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nz));
+  const r = inner.getBoundingClientRect();
+  const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
+  zoomLevel = nz; applyZoomUI(); updateZoomLayout();
+  const r2 = inner.getBoundingClientRect();
+  wrap.scrollLeft += (r2.left + fx * r2.width) - cx;
+  wrap.scrollTop  += (r2.top  + fy * r2.height) - cy;
+}
 function setZoom(dz) {
-  if (dz === 0) zoomLevel = 1;
-  else zoomLevel = Math.max(0.5, Math.min(3, zoomLevel + dz));
-  
-  document.getElementById('zoomVal').textContent = Math.round(zoomLevel * 100) + '%';
-  updateZoomLayout();
+  const wr = wrap.getBoundingClientRect();
+  if (dz === 0) { zoomLevel = 1; applyZoomUI(); updateZoomLayout(); wrap.scrollLeft = 0; wrap.scrollTop = 0; return; }
+  zoomAt(wr.left + wr.width / 2, wr.top + wr.height / 2, zoomLevel + dz);
 }
 
 // Keep it accurate if window resizes (like rotating a phone)
@@ -378,17 +423,12 @@ if (window.ResizeObserver) new ResizeObserver(updateZoomLayout).observe(document
 window.addEventListener('load', updateZoomLayout);
 updateZoomLayout();
 
-// two-finger pan (one finger always draws, so panning a zoomed canvas needs two)
-(function(){
-  let last = null;
-  wrap.addEventListener('touchmove', e => {
-    if (e.touches.length !== 2) { last = null; return; }
-    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-    if (last) { wrap.scrollLeft -= mx - last.x; wrap.scrollTop -= my - last.y; }
-    last = { x: mx, y: my }; e.preventDefault();
-  }, { passive: false });
-  wrap.addEventListener('touchend', () => { last = null; });
-})();
+// ctrl + wheel / trackpad pinch zooms around the cursor
+wrap.addEventListener('wheel', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, zoomLevel * Math.exp(-e.deltaY * 0.012));
+}, { passive: false });
 
 // ── LAYERS ────────────────────────────────────────────────────
 let layers = []; 
@@ -424,7 +464,7 @@ function renderAllLayers() {
     const l = layers[i];
     if (!l.visible) continue;
     dc.globalAlpha = l.opacity;
-    dc.drawImage(l.canvas, 0,0);
+    dc.drawImage((strokeBuf && i===activeLayerIdx) ? composeStroke(l.canvas) : l.canvas, 0,0);
   }
   dc.globalAlpha = 1;
 
@@ -613,9 +653,10 @@ function buildSwatches() {
   PALETTE.forEach(c => {
     const s = document.createElement('div');
     s.className='swatch'; s.style.background=c; s.title=c;
-    s.addEventListener('click',()=>{ cp.value=c; setActiveSwatch(s); });
+    s.addEventListener('click',()=>{ setBrushColor(c); setActiveSwatch(s); });
     row.appendChild(s);
   });
+  const add = document.createElement('div'); add.className='swatch swatch-add'; add.title='custom color (full picker)'; add.textContent='+'; add.setAttribute('role','button'); add.addEventListener('click', openCustomColor); row.appendChild(add);
   const sep = document.createElement('div'); sep.className='tb-sep'; row.appendChild(sep);
   const rlabel = document.createElement('span'); rlabel.className='opt-label'; rlabel.textContent='recent'; row.appendChild(rlabel);
   row.appendChild(document.createElement('span')).id='recentSlot';
@@ -629,7 +670,7 @@ function addRecentColor(c) {
   recentColors.forEach(rc=>{
     const s=document.createElement('div');
     s.className='swatch'; s.style.background=rc; s.title=rc;
-    s.addEventListener('click',()=>{ document.getElementById('colorPicker').value=rc; });
+    s.addEventListener('click',()=>{ setBrushColor(rc); });
     row.appendChild(s);
   });
 }
@@ -669,51 +710,127 @@ function updateUndoRedo() {
 function setTool(t) {
   if (currentTool==='text') commitText();
   if (currentTool==='select' && t!=='select') commitSelection();
+  if (t==='text' && viewFlipped) toggleFlip(false);          // text can't be typed on a flipped view
+  if (currentTool==='stamp' && t!=='stamp') prevCtx.clearRect(0,0,canvasW,canvasH);
   currentTool=t;
   document.querySelectorAll('.brush-btn').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
-  const cursors={bucket:'cell',eraser:'cell',text:'text',line:'crosshair',rect:'crosshair',circle:'crosshair',picker:'alias',select:'crosshair'};
-  drawCanvas.style.cursor=cursors[t]||'crosshair';
+  document.getElementById('stampRow').hidden = (t!=='stamp');
+  if (t==='stamp') renderStampPicker();
+  applyCursor();
+  sfx('tool');
 }
 
 // ── ACCURATE POINTER MATH ──────────────────────────────────────
+let viewFlipped = false;
 function getPos(e) {
   const r = drawCanvas.getBoundingClientRect();
-  const s = e.touches ? e.touches[0] : e;
-  // Because 'inner' scales physically and r.width updates,
-  // this math always yields the EXACT pixel on the logical 480x320 canvas.
-  return [
-    (s.clientX - r.left) * (canvasW / r.width),
-    (s.clientY - r.top) * (canvasH / r.height),
-  ];
+  // 'inner' scales physically and r.width updates, so this is always the EXACT pixel on the logical 480x320 canvas.
+  let x = (e.clientX - r.left) * (canvasW / r.width);
+  const y = (e.clientY - r.top)  * (canvasH / r.height);
+  if (viewFlipped) x = canvasW - x;       // flipped VIEW only: the artwork itself is never flipped
+  return [x, y];
+}
+const getOpacity = () => (+document.getElementById('brushOpacity').value) / 100;
+const getColor   = () => document.getElementById('colorPicker').value;
+
+const BRUSH_TOOLS = ['pen','pencil','marker','crayon','watercolor','spray','pixel','eraser'];
+const SHAPE_TOOLS = ['line','rect','circle'];
+const TAP_TOOLS   = ['picker','bucket','text','stamp'];   // act on release so a pinch can never trigger them
+
+// stroke buffer: a whole stroke is drawn on its own transparent canvas and applied to the layer ONCE
+// (at the chosen opacity) when you lift. so overlapping parts of one stroke never get darker.
+let strokeBuf = null, strokeCtx = null, strokeOpacity = 1, strokeTool = null, compCanvas = null;
+let strokeType = 'mouse', curPressure = 0.5, pressureOn = true, mirrorOn = false;
+let activePointerId = null, pendingTap = null, gesture = null, panDrag = null, spaceDown = false;
+const touches = new Map();
+
+function pressureFactor() { return (strokeType === 'pen' && pressureOn) ? (0.2 + 0.8 * Math.pow(Math.max(0, Math.min(1, curPressure)), 0.9)) : 1; }
+
+function beginStroke() {
+  strokeBuf = document.createElement('canvas'); strokeBuf.width = canvasW; strokeBuf.height = canvasH;
+  strokeCtx = strokeBuf.getContext('2d');
+  strokeOpacity = getOpacity(); strokeTool = currentTool;
+}
+function composeStroke(base) {
+  if (!compCanvas) { compCanvas = document.createElement('canvas'); compCanvas.width = canvasW; compCanvas.height = canvasH; }
+  const c = compCanvas.getContext('2d');
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, canvasW, canvasH);
+  c.drawImage(base, 0, 0);
+  c.globalAlpha = strokeOpacity; c.globalCompositeOperation = strokeTool === 'eraser' ? 'destination-out' : 'source-over';
+  c.drawImage(strokeBuf, 0, 0);
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  return compCanvas;
+}
+function commitStroke() {
+  if (!strokeBuf) return;
+  const lctx = getActiveCtx();
+  lctx.save();
+  lctx.globalAlpha = strokeOpacity; lctx.globalCompositeOperation = strokeTool === 'eraser' ? 'destination-out' : 'source-over';
+  lctx.drawImage(strokeBuf, 0, 0);
+  lctx.restore();
+  strokeBuf = null; strokeCtx = null;
+  hasDrawn = true; renderAllLayers(); saveHistory();
+}
+// one segment of a brush/eraser stroke, plus its mirror image when symmetry is on
+function strokeSeg(x0, y0, x1, y1) {
+  drawBrush(x0, y0, x1, y1);
+  if (mirrorOn) drawBrush(canvasW - x0, y0, canvasW - x1, y1);
+}
+function cancelStroke() {
+  if (strokeBuf) { strokeBuf = null; strokeCtx = null; }
+  isDrawing = false; pendingTap = null; activePointerId = null;
+  if (selState && selState.isMoving) { selState.isMoving = false; selState.x = selState.origX; selState.y = selState.origY; }
+  prevCtx.clearRect(0, 0, canvasW, canvasH);
+  brushPrev.style.display = 'none';
+  renderAllLayers();                      // redraws the selection outline if there is one
 }
 
-// ── EVENTS ────────────────────────────────────────────────────
-drawCanvas.addEventListener('mousedown',  onStart);
-drawCanvas.addEventListener('mousemove',  onMove);
-drawCanvas.addEventListener('mouseup',    onEnd);
-drawCanvas.addEventListener('mouseleave', e=>{if(isDrawing){isDrawing=false;saveHistory();}});
-drawCanvas.addEventListener('touchstart', onStart,{passive:false});
-drawCanvas.addEventListener('touchmove',  onMove, {passive:false});
-drawCanvas.addEventListener('touchend',   onEnd,  {passive:false});
-drawCanvas.addEventListener('touchcancel',onEnd,  {passive:false});
-
-function onStart(e) {
-  if(e.touches&&e.touches.length>1) return;
-  e.preventDefault();
-  const [x,y]=getPos(e);
-
-  if(currentTool==='picker'){
-    const flat = getFlatCanvas().getContext('2d');
-    const rgba = flat.getImageData(Math.round(x), Math.round(y), 1, 1).data;
-    if(rgba[3] > 0) {
-      const hex = "#" + (1 << 24 | rgba[0] << 16 | rgba[1] << 8 | rgba[2]).toString(16).slice(1);
-      document.getElementById('colorPicker').value = hex;
-      addRecentColor(hex);
-    }
-    setTool('pen'); return;
+function pickColorAt(x, y, switchTool) {
+  x = Math.round(x); y = Math.round(y);
+  if (x < 0 || y < 0 || x >= canvasW || y >= canvasH) return;
+  const rgba = getFlatCanvas().getContext('2d').getImageData(x, y, 1, 1).data;
+  const hex = '#' + (1 << 24 | rgba[0] << 16 | rgba[1] << 8 | rgba[2]).toString(16).slice(1);
+  setBrushColor(hex); addRecentColor(hex);
+  if (switchTool) setTool('pen');
+  sfx('click');
+}
+function performTap(tool, x, y, e) {
+  if (tool === 'picker') { pickColorAt(x, y, true); return; }
+  if (tool === 'bucket') {
+    const fx = Math.round(x), fy = Math.round(y);
+    if (fx < 0 || fy < 0 || fx >= canvasW || fy >= canvasH) return;
+    floodFill(fx, fy, getColor()); renderAllLayers(); saveHistory(); hasDrawn = true; sfx('click'); return;
   }
-  
-  if(currentTool==='select'){
+  if (tool === 'text') { if (textOverlay.style.display === 'block') commitText(); placeText(x, y); return; }
+  if (tool === 'stamp') { placeStamp(x, y, e); return; }
+}
+
+// ── POINTER EVENTS (mouse, touch and stylus all share one path) ─
+function targetIsCanvas(e) { return e.target === drawCanvas || e.target === prevCanvas; }
+
+function onPointerDown(e) {
+  if (e.pointerType === 'touch') {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size >= 2) { startGesture(); e.preventDefault(); return; }
+  }
+  if (gesture) return;
+  if (e.pointerType === 'mouse' && (spaceDown || e.button === 1)) { startPan(e); return; }   // Space+drag / middle-drag pans
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (!targetIsCanvas(e)) return;
+  e.preventDefault();
+  try { drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+  activePointerId = e.pointerId; strokeType = e.pointerType;
+  curPressure = e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5;
+  const [x, y] = getPos(e);
+
+  if (e.altKey && e.pointerType === 'mouse') { pickColorAt(x, y, false); activePointerId = null; return; }   // Alt+click = eyedropper
+
+  if (TAP_TOOLS.includes(currentTool)) {
+    pendingTap = { tool: currentTool, x, y };
+    if (currentTool === 'stamp') drawStampGhost(x, y);
+    return;
+  }
+  if (currentTool === 'select') {
     if (selState && selState.active) {
       if (x >= selState.x && x <= selState.x + selState.w && y >= selState.y && y <= selState.y + selState.h) {
         selState.isMoving = true; selState.startX = x; selState.startY = y;
@@ -721,90 +838,158 @@ function onStart(e) {
         return;
       } else commitSelection();
     }
-    isDrawing=true; shapeStart=[x,y]; return;
+    isDrawing = true; shapeStart = [x, y]; return;
   }
-
-  if(currentTool==='text'){ placeText(x,y); return; }
-  if(currentTool==='bucket'){
-    floodFill(Math.round(x),Math.round(y),document.getElementById('colorPicker').value);
-    renderAllLayers(); saveHistory(); hasDrawn=true; return;
-  }
-  isDrawing=true; [lastX,lastY]=[x,y]; shapeStart=[x,y];
-  addRecentColor(document.getElementById('colorPicker').value);
+  isDrawing = true; [lastX, lastY] = [x, y]; shapeStart = [x, y];
+  if (currentTool !== 'eraser') addRecentColor(getColor());
+  if (BRUSH_TOOLS.includes(currentTool)) { beginStroke(); strokeSeg(x, y, x, y); }
 }
 
-function onMove(e) {
-  if(e.touches&&e.touches.length>1) return;
-  e.preventDefault();
-  const [x,y]=getPos(e);
-
-  // update brush preview position (mapped visually)
-  const size = +document.getElementById('brushSize').value;
-  const s = e.touches ? e.touches[0] : e;
+function updateBrushPreview(e) {
+  if (e.pointerType === 'touch' && e.pointerId !== activePointerId) return;
+  if (!(BRUSH_TOOLS.includes(currentTool) || SHAPE_TOOLS.includes(currentTool))) { brushPrev.style.display = 'none'; return; }
+  const size = +document.getElementById('brushSize').value * (currentTool === 'eraser' ? 2 : 1);
   const r = inner.getBoundingClientRect();
   brushPrev.style.display = 'block';
   brushPrev.style.width = (size * zoomLevel) + 'px';
   brushPrev.style.height = (size * zoomLevel) + 'px';
-  brushPrev.style.left = (s.clientX - r.left) + 'px';
-  brushPrev.style.top = (s.clientY - r.top) + 'px';
-  brushPrev.style.background = currentTool==='eraser' ? '#f0e0cc' : document.getElementById('colorPicker').value;
+  brushPrev.style.left = (e.clientX - r.left) + 'px';
+  brushPrev.style.top = (e.clientY - r.top) + 'px';
+  brushPrev.style.background = currentTool === 'eraser' ? '#f0e0cc' : getColor();
+}
 
-  if(!isDrawing && !(selState && selState.isMoving)) return;
-
-  if (currentTool==='select') {
+function processMove(ev) {
+  const [x, y] = getPos(ev);
+  if (pendingTap) { pendingTap.x = x; pendingTap.y = y; if (pendingTap.tool === 'stamp') drawStampGhost(x, y); return; }
+  if (currentTool === 'select') {
     if (selState && selState.isMoving) {
       selState.x = selState.origX + (x - selState.startX);
       selState.y = selState.origY + (y - selState.startY);
       renderAllLayers(); return;
     }
     if (isDrawing) {
-      prevCtx.clearRect(0,0,canvasW,canvasH);
+      prevCtx.clearRect(0, 0, canvasW, canvasH);
       prevCtx.setLineDash([4, 4]); prevCtx.strokeStyle = 'black';
       prevCtx.strokeRect(shapeStart[0], shapeStart[1], x - shapeStart[0], y - shapeStart[1]);
       prevCtx.setLineDash([]);
     }
     return;
   }
-
-  if(['line','rect','circle'].includes(currentTool)){
-    drawShapePreview(shapeStart[0],shapeStart[1],x,y);
-  } else {
-    drawBrush(lastX,lastY,x,y);
-    [lastX,lastY]=[x,y];
-  }
-  hasDrawn=true;
+  if (!isDrawing) return;
+  if (SHAPE_TOOLS.includes(currentTool)) drawShapePreview(shapeStart[0], shapeStart[1], x, y);
+  else { strokeSeg(lastX, lastY, x, y); [lastX, lastY] = [x, y]; }
+  hasDrawn = true;
 }
 
-function onEnd(e) {
-  brushPrev.style.display='none';
-  const [x,y]=e.changedTouches?getPos({touches:e.changedTouches}):getPos(e);
-  
-  if (currentTool==='select') {
+function onPointerMove(e) {
+  if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (panDrag && e.pointerId === panDrag.id) {
+    wrap.scrollLeft = panDrag.sl - (e.clientX - panDrag.x);
+    wrap.scrollTop  = panDrag.st - (e.clientY - panDrag.y);
+    return;
+  }
+  if (gesture) { if (touches.size >= 2) updateGesture(); return; }
+  updateBrushPreview(e);
+  if (e.pointerId !== activePointerId) return;
+  e.preventDefault();
+  const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  evs.forEach(ev => {
+    if (e.pointerType === 'pen') curPressure = 0.5 * curPressure + 0.5 * (ev.pressure || curPressure);
+    processMove(ev);
+  });
+}
+
+function onPointerUp(e) {
+  const wasTouch = e.pointerType === 'touch';
+  if (wasTouch) touches.delete(e.pointerId);
+  if (panDrag && e.pointerId === panDrag.id) { endPan(); return; }
+  if (gesture) { if (touches.size === 0) { gesture = null; inner.classList.remove('gesturing'); } return; }
+  if (e.pointerId !== activePointerId) return;
+  activePointerId = null;
+  try { drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  if (wasTouch) brushPrev.style.display = 'none';
+  const [x, y] = getPos(e);
+
+  if (pendingTap) {
+    const tap = pendingTap; pendingTap = null;
+    prevCtx.clearRect(0, 0, canvasW, canvasH);
+    performTap(tap.tool, x, y, e);
+    renderAllLayers();
+    return;
+  }
+  if (currentTool === 'select') {
     if (selState && selState.isMoving) { selState.isMoving = false; return; }
     if (isDrawing) {
-      isDrawing = false; prevCtx.clearRect(0,0,canvasW,canvasH);
+      isDrawing = false; prevCtx.clearRect(0, 0, canvasW, canvasH);
       let sx = Math.round(Math.min(shapeStart[0], x)), sy = Math.round(Math.min(shapeStart[1], y));
       let sw = Math.round(Math.abs(x - shapeStart[0])), sh = Math.round(Math.abs(y - shapeStart[1]));
       if (sw > 0 && sh > 0) {
         const ctx = getActiveCtx();
         selState = { active: true, x: sx, y: sy, w: sw, h: sh };
         selState.data = ctx.getImageData(sx, sy, sw, sh);
-        ctx.clearRect(sx, sy, sw, sh); 
+        ctx.clearRect(sx, sy, sw, sh);
         renderAllLayers();
       }
     }
     return;
   }
-
-  if(!isDrawing) return;
-  if(['line','rect','circle'].includes(currentTool)){
-    prevCtx.clearRect(0,0,canvasW,canvasH);
-    commitShape(shapeStart[0],shapeStart[1],x,y);
-  }
-  isDrawing=false;
-  renderAllLayers(); saveHistory();
+  if (!isDrawing) return;
+  isDrawing = false;
+  if (SHAPE_TOOLS.includes(currentTool)) {
+    prevCtx.clearRect(0, 0, canvasW, canvasH);
+    commitShape(shapeStart[0], shapeStart[1], x, y);
+    renderAllLayers(); saveHistory();
+  } else commitStroke();
 }
-drawCanvas.addEventListener('mouseleave',()=>{ brushPrev.style.display='none'; });
+
+function onPointerCancel(e) {
+  if (e.pointerType === 'touch') touches.delete(e.pointerId);
+  if (panDrag && e.pointerId === panDrag.id) endPan();
+  if (gesture && touches.size === 0) { gesture = null; inner.classList.remove('gesturing'); }
+  if (e.pointerId === activePointerId) cancelStroke();
+}
+
+// ── pinch zoom + two-finger pan (touch) ────────────────────────
+function twoTouches() { return [...touches.values()].slice(0, 2); }
+function startGesture() {
+  cancelStroke();                          // a second finger means "navigate", never "draw"
+  const [a, b] = twoTouches();
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const r = inner.getBoundingClientRect();
+  gesture = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: zoomLevel, fx: (m.x - r.left) / r.width, fy: (m.y - r.top) / r.height };
+  inner.classList.add('gesturing');
+}
+function updateGesture() {
+  const [a, b] = twoTouches(); if (!a || !b) return;
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  zoomLevel = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, gesture.z0 * Math.hypot(a.x - b.x, a.y - b.y) / gesture.d0));
+  applyZoomUI(); updateZoomLayout();
+  const r = inner.getBoundingClientRect();         // keep the pinched point under your fingers (this is also the pan)
+  wrap.scrollLeft += (r.left + gesture.fx * r.width) - m.x;
+  wrap.scrollTop  += (r.top  + gesture.fy * r.height) - m.y;
+}
+// ── Space + drag (or middle-drag) pans on desktop ──────────────
+function startPan(e) {
+  panDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: wrap.scrollLeft, st: wrap.scrollTop };
+  try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+  wrap.classList.add('panning'); applyCursor(); e.preventDefault();
+}
+function endPan() {
+  try { wrap.releasePointerCapture(panDrag.id); } catch (_) {}
+  panDrag = null; wrap.classList.remove('panning'); applyCursor();
+}
+function applyCursor() {
+  const cursors = { bucket:'cell', eraser:'cell', text:'text', line:'crosshair', rect:'crosshair', circle:'crosshair', picker:'alias', select:'crosshair', stamp:'copy' };
+  drawCanvas.style.cursor = panDrag ? 'grabbing' : spaceDown ? 'grab' : (cursors[currentTool] || 'crosshair');
+  wrap.classList.toggle('pan-ready', spaceDown);
+}
+
+wrap.addEventListener('pointerdown', onPointerDown);
+wrap.addEventListener('pointermove', onPointerMove);
+wrap.addEventListener('pointerup', onPointerUp);
+wrap.addEventListener('pointercancel', onPointerCancel);
+drawCanvas.addEventListener('pointerleave', () => { if (activePointerId === null) brushPrev.style.display = 'none'; });
+
 
 // Show preview in middle of canvas when resizing brush
 document.getElementById('brushSize').addEventListener('input', function(e) {
@@ -831,7 +1016,7 @@ function commitSelection() {
 }
 
 function drawBrush(x0,y0,x1,y1) {
-  const lctx=getActiveCtx(); const size=+document.getElementById('brushSize').value; const color=document.getElementById('colorPicker').value;
+  const lctx=strokeCtx||getActiveCtx(); const size=Math.max(1,+document.getElementById('brushSize').value*pressureFactor()); const color=document.getElementById('colorPicker').value;
   switch(currentTool){
     case 'pen': lctx.globalAlpha=1; lctx.lineWidth=size; lctx.lineCap='round'; lctx.lineJoin='round'; lctx.strokeStyle=color; lctx.beginPath(); lctx.moveTo(x0,y0); lctx.lineTo(x1,y1); lctx.stroke(); break;
     case 'pencil': lctx.globalAlpha=0.65; lctx.lineWidth=Math.max(1,size*0.5); lctx.lineCap='round'; lctx.strokeStyle=color; for(let i=0;i<3;i++){ lctx.beginPath(); lctx.moveTo(x0+(Math.random()-.5)*size*.5, y0+(Math.random()-.5)*size*.5); lctx.lineTo(x1+(Math.random()-.5)*size*.5, y1+(Math.random()-.5)*size*.5); lctx.stroke(); } lctx.globalAlpha=1; break;
@@ -840,7 +1025,7 @@ function drawBrush(x0,y0,x1,y1) {
     case 'watercolor': { const dist2=Math.hypot(x1-x0,y1-y0), steps2=Math.max(1,Math.round(dist2*.6)); for(let i=0;i<=steps2;i++){ const t=i/steps2, cx=x0+(x1-x0)*t, cy=y0+(y1-y0)*t; const g=lctx.createRadialGradient(cx,cy,0,cx,cy,size*1.5); g.addColorStop(0,hexToRgba(color,.12)); g.addColorStop(.5,hexToRgba(color,.05)); g.addColorStop(1,hexToRgba(color,0)); lctx.fillStyle=g; lctx.beginPath(); lctx.arc(cx+(Math.random()-.5)*size*.3,cy+(Math.random()-.5)*size*.3,size*1.5,0,Math.PI*2); lctx.fill(); } break; }
     case 'spray': { lctx.globalAlpha=0.6; lctx.fillStyle=color; for(let i=0;i<30;i++){ const a=Math.random()*Math.PI*2, r=Math.random()*size*1.5; lctx.beginPath(); lctx.arc(x1+Math.cos(a)*r,y1+Math.sin(a)*r,.8,0,Math.PI*2); lctx.fill(); } lctx.globalAlpha=1; break; }
     case 'pixel': { const ps=Math.max(4,Math.round(size*1.5)); lctx.fillStyle=color; lctx.fillRect(Math.floor(x1/ps)*ps, Math.floor(y1/ps)*ps, ps, ps); break; }
-    case 'eraser': lctx.globalCompositeOperation='destination-out'; lctx.globalAlpha=1; lctx.lineWidth=size*2; lctx.lineCap='square'; lctx.beginPath(); lctx.moveTo(x0,y0); lctx.lineTo(x1,y1); lctx.stroke(); lctx.globalCompositeOperation='source-over'; break;
+    case 'eraser': if (strokeCtx) { lctx.globalCompositeOperation='source-over'; lctx.strokeStyle='#000'; } else { lctx.globalCompositeOperation='destination-out'; } lctx.globalAlpha=1; lctx.lineWidth=size*2; lctx.lineCap='square'; lctx.beginPath(); lctx.moveTo(x0,y0); lctx.lineTo(x1,y1); lctx.stroke(); lctx.globalCompositeOperation='source-over'; break;
   }
   renderAllLayers();
 }
@@ -848,7 +1033,7 @@ function drawBrush(x0,y0,x1,y1) {
 function drawShapePreview(x0,y0,x1,y1) {
   prevCtx.clearRect(0,0,canvasW,canvasH);
   const size=+document.getElementById('brushSize').value; const color=document.getElementById('colorPicker').value;
-  prevCtx.globalAlpha=1; prevCtx.strokeStyle=color; prevCtx.lineWidth=size; prevCtx.lineCap='round'; prevCtx.beginPath();
+  prevCtx.globalAlpha=getOpacity(); prevCtx.strokeStyle=color; prevCtx.lineWidth=size; prevCtx.lineCap='round'; prevCtx.beginPath();
   if(currentTool==='line'){ prevCtx.moveTo(x0,y0); prevCtx.lineTo(x1,y1); }
   else if(currentTool==='rect'){ prevCtx.rect(x0,y0,x1-x0,y1-y0); }
   else if(currentTool==='circle'){ const rx=(x1-x0)/2, ry=(y1-y0)/2; prevCtx.ellipse(x0+rx, y0+ry, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI*2); }
@@ -856,11 +1041,11 @@ function drawShapePreview(x0,y0,x1,y1) {
 }
 function commitShape(x0,y0,x1,y1) {
   const lctx=getActiveCtx(); const size=+document.getElementById('brushSize').value; const color=document.getElementById('colorPicker').value;
-  lctx.globalAlpha=1; lctx.strokeStyle=color; lctx.lineWidth=size; lctx.lineCap='round'; lctx.beginPath();
+  lctx.globalAlpha=getOpacity(); lctx.strokeStyle=color; lctx.lineWidth=size; lctx.lineCap='round'; lctx.beginPath();
   if(currentTool==='line'){ lctx.moveTo(x0,y0); lctx.lineTo(x1,y1); }
   else if(currentTool==='rect'){ lctx.rect(x0,y0,x1-x0,y1-y0); }
   else if(currentTool==='circle'){ const rx=(x1-x0)/2, ry=(y1-y0)/2; lctx.ellipse(x0+rx,y0+ry,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2); }
-  lctx.stroke();
+  lctx.stroke(); lctx.globalAlpha=1;
 }
 
 // Text Tool
@@ -879,8 +1064,8 @@ function commitText() {
   const txt=textOverlay.value.trim();
   if(txt){
     const lctx=getActiveCtx(); const size=+document.getElementById('brushSize').value;
-    lctx.font=`${size*2}px Nunito, sans-serif`; lctx.fillStyle=document.getElementById('colorPicker').value; lctx.globalAlpha=1;
-    txt.split('\n').forEach((line,i)=>lctx.fillText(line,textX,textY+i*size*2.4));
+    lctx.font=`${size*2}px Nunito, sans-serif`; lctx.fillStyle=document.getElementById('colorPicker').value; lctx.globalAlpha=getOpacity();
+    txt.split('\n').forEach((line,i)=>lctx.fillText(line,textX,textY+i*size*2.4)); lctx.globalAlpha=1;
     renderAllLayers(); saveHistory(); hasDrawn=true;
   }
   textOverlay.style.display='none'; textOverlay.value='';
@@ -908,11 +1093,41 @@ function floodFill(sx,sy,fillColor) {
 function hexToRgba(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`;}
 function hexToRgbArr(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
 
-document.addEventListener('keydown',e=>{
-  if(document.activeElement===textOverlay || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
-  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey){e.preventDefault();undo();}
-  if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.key==='z'&&e.shiftKey))){e.preventDefault();redo();}
+// ── KEYBOARD SHORTCUTS (never while typing in the message box or the canvas text tool) ──
+function isTyping() {
+  const a = document.activeElement; if (!a) return false;
+  if (a === textOverlay || a.tagName === 'TEXTAREA' || a.isContentEditable) return true;
+  if (a.tagName === 'INPUT' && !['range', 'color', 'checkbox', 'radio', 'button'].includes(a.type)) return true;
+  return false;
+}
+let studioHover = false;
+document.getElementById('studio').addEventListener('mouseenter', () => studioHover = true);
+document.getElementById('studio').addEventListener('mouseleave', () => studioHover = false);
+function nudgeSize(d) {
+  const sl = document.getElementById('brushSize');
+  sl.value = Math.max(+sl.min, Math.min(+sl.max, +sl.value + d));
+  sl.dispatchEvent(new Event('input'));
+}
+document.addEventListener('keydown', e => {
+  if (isTyping()) return;
+  const k = e.key, mod = e.ctrlKey || e.metaKey;
+  if (mod && (k === 'z' || k === 'Z') && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if (mod && (k === 'y' || k === 'Y' || ((k === 'z' || k === 'Z') && e.shiftKey))) { e.preventDefault(); redo(); return; }
+  if (mod || e.altKey) return;
+  if (k === 'Escape' && studioFull) { e.preventDefault(); toggleStudio(false); return; }
+  if (k === ' ' && (studioFull || studioHover)) {          // hold Space to pan
+    e.preventDefault();
+    const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur();
+    if (!spaceDown) { spaceDown = true; applyCursor(); }
+    return;
+  }
+  const map = { b: 'pen', e: 'eraser', i: 'picker', g: 'bucket' };
+  if (map[k.toLowerCase()]) { e.preventDefault(); setTool(map[k.toLowerCase()]); return; }
+  if (k === '[') { e.preventDefault(); nudgeSize(e.shiftKey ? -5 : -1); }
+  if (k === ']') { e.preventDefault(); nudgeSize(e.shiftKey ? 5 : 1); }
 });
+document.addEventListener('keyup', e => { if (e.key === ' ' && spaceDown) { spaceDown = false; applyCursor(); } });
+window.addEventListener('blur', () => { if (spaceDown) { spaceDown = false; applyCursor(); } });
 
 function getFlatCanvas() {
   if (selState) commitSelection();
@@ -925,6 +1140,281 @@ function getFlatCanvas() {
   }
   return flat;
 }
+// ══════════════════════════════════════════════════════════════
+//  STUDIO EXTRAS: stamps · mirror · flip · pressure · fullscreen · colors
+//  prompt dice · retro sfx · hero star
+// ══════════════════════════════════════════════════════════════
+
+// ── retro SFX (tiny Web Audio synth, muted by default, no audio files) ──
+let sfxOn = false, actx = null;
+try { sfxOn = localStorage.getItem('blipbox_sfx') === '1'; } catch (e) {}
+function tone(freq, dur, type, vol, delay, slideTo) {
+  const t0 = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'square'; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const SFX = {
+  click() { tone(660, .05, 'square', .035); },
+  tool()  { tone(520, .04, 'triangle', .05); tone(780, .06, 'triangle', .04, .04); },
+  stamp() { tone(880, .06, 'square', .04); tone(1320, .1, 'square', .035, .06); },
+  dice()  { [392, 494, 587, 784].forEach((f, i) => tone(f, .05, 'square', .035, i * .05)); },
+  star()  { tone(500, .28, 'triangle', .06, 0, 1500); },
+  open()  { tone(440, .07, 'triangle', .05); tone(660, .1, 'triangle', .045, .07); },
+  send()  { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .12, 'square', .04, i * .08)); }
+};
+function sfx(name) {
+  if (!sfxOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    if (SFX[name]) SFX[name]();
+  } catch (e) {}
+}
+function renderSfxBtn() {
+  ['sfxToggle', 'fsSfx'].forEach(id => { const b = document.getElementById(id); if (!b) return; b.textContent = sfxOn ? '🔊' : '🔇'; b.title = sfxOn ? 'sound on (click to mute)' : 'sound off (click to turn on)'; b.classList.toggle('on', sfxOn); });
+}
+function toggleSfx() {
+  sfxOn = !sfxOn;
+  try { localStorage.setItem('blipbox_sfx', sfxOn ? '1' : '0'); } catch (e) {}
+  renderSfxBtn(); sfx('tool');
+}
+renderSfxBtn();
+// tiny click blip on most buttons (tools / submit have their own sounds)
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('.act-btn, .chip, .kofi-btn, .swatch, .stamp-btn, .lang-toggle, .theme-toggle');
+  if (b && !b.id.startsWith('sfx') && b.id !== 'fsSfx') sfx(b.classList.contains('stamp-btn') ? 'tool' : 'click');
+});
+
+// ── brush color helpers ──
+function setBrushColor(hex) {
+  const cp = document.getElementById('colorPicker'); cp.value = hex;
+  cp.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+}
+document.getElementById('colorPicker').addEventListener('change', e => addRecentColor(e.target.value));
+document.getElementById('colorPicker').addEventListener('input', () => renderStampPicker());
+// the rainbow "+" swatch opens the full color / hex picker; picks land in "recent"
+(function () {
+  const cc = document.getElementById('customColor');
+  cc.addEventListener('input', () => setBrushColor(cc.value));
+  cc.addEventListener('change', () => { setBrushColor(cc.value); addRecentColor(cc.value); });
+})();
+function openCustomColor() { const cc = document.getElementById('customColor'); cc.value = getColor(); cc.click(); }
+
+// ── opacity ──
+document.getElementById('brushOpacity').addEventListener('input', function () {
+  document.getElementById('opVal').textContent = this.value + '%';
+});
+
+// ── toggles: mirror / flip / pressure ──
+function toggleMirror() {
+  mirrorOn = !mirrorOn;
+  document.getElementById('mirrorBtn').classList.toggle('on', mirrorOn);
+  document.getElementById('mirrorGuide').style.display = mirrorOn ? 'block' : 'none';
+  sfx('tool');
+}
+function toggleFlip(force) {
+  viewFlipped = typeof force === 'boolean' ? force : !viewFlipped;
+  inner.classList.toggle('flipped', viewFlipped);
+  document.getElementById('flipBtn').classList.toggle('on', viewFlipped);
+  if (selState && selState.active) renderAllLayers();
+}
+function togglePressure() {
+  pressureOn = !pressureOn;
+  document.getElementById('pressBtn').classList.toggle('on', pressureOn);
+  sfx('tool');
+}
+
+// ── STAMPS ──
+const STAMPS = [
+  { id: 'bunny', label: 'sea bunny' }, { id: 'sparkle', label: 'sparkle' }, { id: 'star', label: 'star' }, { id: 'heart', label: 'heart' },
+  { id: 'smile', label: 'smiley' }, { id: 'cat', label: 'cat' }, { id: 'frog', label: 'frog' }, { id: 'flower', label: 'flower' }
+];
+let currentStamp = 'bunny';
+const stampLum = hex => { const c = hexToRgbArr(hex); return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; };
+const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+const oval = (c, x, y, rx, ry, rot) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); c.fill(); };
+function sparkPath(c, x, y, R) {
+  c.beginPath(); c.moveTo(x, y - R);
+  c.quadraticCurveTo(x + R * .1, y - R * .1, x + R, y); c.quadraticCurveTo(x + R * .1, y + R * .1, x, y + R);
+  c.quadraticCurveTo(x - R * .1, y + R * .1, x - R, y); c.quadraticCurveTo(x - R * .1, y - R * .1, x, y - R); c.fill();
+}
+const STAMP_DRAW = {
+  sparkle(c, R, col) { c.fillStyle = col; sparkPath(c, 0, 0, R * .92); sparkPath(c, R * .66, -R * .62, R * .3); sparkPath(c, -R * .64, R * .66, R * .22); },
+  star(c, R, col) {
+    c.fillStyle = col; c.strokeStyle = col; c.lineJoin = 'round'; c.lineWidth = R * .14; c.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .46 : R * .92; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.5)'; dot(c, -R * .18, -R * .12, R * .09);
+  },
+  heart(c, R, col) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, R * .85);
+    c.bezierCurveTo(-R * 1.25, R * .1, -R * .95, -R * .85, 0, -R * .35); c.bezierCurveTo(R * .95, -R * .85, R * 1.25, R * .1, 0, R * .85); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; oval(c, -R * .45, -R * .25, R * .17, R * .1, -.6);
+  },
+  smile(c, R, col, ink) {
+    c.fillStyle = col; dot(c, 0, 0, R * .95);
+    c.fillStyle = ink; dot(c, -R * .34, -R * .18, R * .11); dot(c, R * .34, -R * .18, R * .11);
+    c.strokeStyle = ink; c.lineWidth = R * .1; c.lineCap = 'round'; c.beginPath(); c.arc(0, R * .05, R * .5, Math.PI * .15, Math.PI * .85); c.stroke();
+    c.fillStyle = 'rgba(255,110,140,.45)'; oval(c, -R * .58, R * .2, R * .14, R * .09); oval(c, R * .58, R * .2, R * .14, R * .09);
+  },
+  cat(c, R, col, ink) {
+    c.fillStyle = col;
+    [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * R * .85, -R * .05); c.lineTo(s * R * .72, -R * .95); c.lineTo(s * R * .2, -R * .55); c.closePath(); c.fill(); });
+    oval(c, 0, R * .12, R * .92, R * .72);
+    c.fillStyle = 'rgba(255,140,160,.6)';
+    [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * R * .74, -R * .3); c.lineTo(s * R * .68, -R * .72); c.lineTo(s * R * .38, -R * .5); c.closePath(); c.fill(); });
+    c.fillStyle = ink; oval(c, -R * .36, R * .02, R * .09, R * .13); oval(c, R * .36, R * .02, R * .09, R * .13);
+    c.fillStyle = '#ff8fa3'; c.beginPath(); c.moveTo(-R * .07, R * .2); c.lineTo(R * .07, R * .2); c.lineTo(0, R * .28); c.closePath(); c.fill();
+    c.strokeStyle = ink; c.lineWidth = R * .05; c.lineCap = 'round'; c.beginPath();
+    c.moveTo(0, R * .28); c.lineTo(0, R * .34); c.moveTo(0, R * .34); c.quadraticCurveTo(-R * .1, R * .45, -R * .2, R * .36); c.moveTo(0, R * .34); c.quadraticCurveTo(R * .1, R * .45, R * .2, R * .36);
+    [-1, 1].forEach(s => { c.moveTo(s * R * .55, R * .28); c.lineTo(s * R * 1.0, R * .22); c.moveTo(s * R * .55, R * .38); c.lineTo(s * R * 1.0, R * .42); });
+    c.stroke();
+  },
+  frog(c, R, col, ink) {
+    c.fillStyle = col; oval(c, 0, R * .22, R * .95, R * .62); dot(c, -R * .5, -R * .35, R * .36); dot(c, R * .5, -R * .35, R * .36);
+    c.fillStyle = '#fff'; dot(c, -R * .5, -R * .38, R * .23); dot(c, R * .5, -R * .38, R * .23);
+    c.fillStyle = '#2d2013'; dot(c, -R * .5, -R * .36, R * .11); dot(c, R * .5, -R * .36, R * .11);
+    c.strokeStyle = ink; c.lineWidth = R * .07; c.lineCap = 'round'; c.beginPath(); c.arc(0, R * .1, R * .5, Math.PI * .12, Math.PI * .88); c.stroke();
+    c.fillStyle = ink; dot(c, -R * .12, R * .02, R * .04); dot(c, R * .12, R * .02, R * .04);
+    c.fillStyle = 'rgba(255,110,140,.4)'; oval(c, -R * .68, R * .3, R * .12, R * .08); oval(c, R * .68, R * .3, R * .12, R * .08);
+  },
+  flower(c, R, col) {
+    c.fillStyle = col; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; dot(c, Math.cos(a) * R * .55, Math.sin(a) * R * .55, R * .38); }
+    c.fillStyle = stampLum(col) > 170 ? '#ff6b35' : '#ffd93d'; dot(c, 0, 0, R * .3);
+    c.fillStyle = 'rgba(45,32,19,.6)'; dot(c, -R * .1, -R * .04, R * .04); dot(c, R * .1, -R * .04, R * .04);
+    c.strokeStyle = 'rgba(45,32,19,.6)'; c.lineWidth = R * .04; c.lineCap = 'round'; c.beginPath(); c.arc(0, R * .02, R * .1, Math.PI * .2, Math.PI * .8); c.stroke();
+  },
+  bunny(c, R, col, ink) {       // a sea bunny: round body, two ear-tentacles, little wave underneath
+    c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = R * .26;
+    [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * R * .28, -R * .15); c.quadraticCurveTo(s * R * .5, -R * .55, s * R * .42, -R * .92); c.stroke(); });
+    c.fillStyle = 'rgba(255,255,255,.6)'; dot(c, -R * .42, -R * .92, R * .09); dot(c, R * .42, -R * .92, R * .09);
+    c.fillStyle = col; oval(c, 0, R * .2, R * .9, R * .62);
+    c.fillStyle = 'rgba(255,255,255,.38)'; dot(c, R * .4, R * .45, R * .1); dot(c, R * .6, R * .26, R * .07); dot(c, -R * .52, R * .42, R * .08);
+    c.fillStyle = ink; dot(c, -R * .3, R * .08, R * .075); dot(c, R * .3, R * .08, R * .075);
+    c.fillStyle = 'rgba(255,110,140,.5)'; oval(c, -R * .54, R * .25, R * .11, R * .07); oval(c, R * .54, R * .25, R * .11, R * .07);
+    c.strokeStyle = ink; c.lineWidth = R * .05; c.beginPath(); c.arc(0, R * .17, R * .1, Math.PI * .2, Math.PI * .8); c.stroke();
+    c.strokeStyle = '#4ecdc4'; c.lineWidth = R * .09; c.beginPath(); c.moveTo(-R * .85, R * .93);
+    c.quadraticCurveTo(-R * .57, R * .73, -R * .28, R * .93); c.quadraticCurveTo(0, R * 1.1, R * .28, R * .93); c.quadraticCurveTo(R * .57, R * .73, R * .85, R * .93); c.stroke();
+  }
+};
+function drawStamp(ctx, id, x, y, d, color, flipX) {
+  ctx.save(); ctx.translate(x, y); if (flipX) ctx.scale(-1, 1);
+  const ink = stampLum(color) > 150 ? '#2d2013' : '#ffffff';
+  STAMP_DRAW[id](ctx, d / 2, color, ink);
+  ctx.restore();
+}
+const stampDiameter = () => Math.round(18 + (+document.getElementById('brushSize').value) * 4);   // scaled by "size"
+function drawStampGhost(x, y) {
+  prevCtx.clearRect(0, 0, canvasW, canvasH);
+  prevCtx.save(); prevCtx.globalAlpha = Math.min(.8, getOpacity());
+  drawStamp(prevCtx, currentStamp, x, y, stampDiameter(), getColor(), false);
+  if (mirrorOn) drawStamp(prevCtx, currentStamp, canvasW - x, y, stampDiameter(), getColor(), true);
+  prevCtx.restore();
+}
+function placeStamp(x, y, e) {            // lands on the ACTIVE layer, so undo / layers / auto-save / export all just work
+  prevCtx.clearRect(0, 0, canvasW, canvasH);
+  const ctx = getActiveCtx(), d = stampDiameter(), col = getColor();
+  ctx.save(); ctx.globalAlpha = getOpacity();
+  drawStamp(ctx, currentStamp, x, y, d, col, false);
+  if (mirrorOn) drawStamp(ctx, currentStamp, canvasW - x, y, d, col, true);
+  ctx.restore();
+  addRecentColor(col); hasDrawn = true; renderAllLayers(); saveHistory(); sfx('stamp');
+  if (window.sparkleBurst && e) sparkleBurst(e.clientX, e.clientY, 5);
+}
+function renderStampPicker() {
+  const row = document.getElementById('stampRow'); if (!row) return;
+  row.innerHTML = '';
+  STAMPS.forEach(st => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'stamp-btn' + (st.id === currentStamp ? ' active' : ''); b.title = st.label;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 80; cv.style.width = cv.style.height = '40px';
+    drawStamp(cv.getContext('2d'), st.id, 40, 42, 62, getColor(), false);
+    b.appendChild(cv); b.onclick = () => { currentStamp = st.id; renderStampPicker(); };
+    row.appendChild(b);
+  });
+}
+
+// ── STUDIO MODE (fullscreen) ──
+const studioEl = document.getElementById('studio');
+const studioHome = document.createComment('studio-home');
+let savedScrollY = 0;
+function toggleStudio(force) {
+  const on = typeof force === 'boolean' ? force : !studioFull;
+  if (on === studioFull) return;
+  if (document.activeElement && document.activeElement.blur && document.activeElement !== textOverlay) document.activeElement.blur();
+  studioFull = on;
+  if (on) {
+    savedScrollY = window.scrollY;
+    studioEl.parentNode.insertBefore(studioHome, studioEl);     // moved to <body> so it can sit above everything, then returned to this exact spot
+    document.body.appendChild(studioEl);
+    document.body.style.top = (-savedScrollY) + 'px';
+    document.body.classList.add('studio-open');
+    studioEl.classList.add('studio-full'); studioEl.setAttribute('role', 'dialog'); studioEl.setAttribute('aria-label', 'drawing studio');
+  } else {
+    studioEl.classList.remove('studio-full'); studioEl.removeAttribute('role'); studioEl.removeAttribute('aria-label');
+    studioHome.parentNode.insertBefore(studioEl, studioHome); studioHome.remove();
+    document.body.classList.remove('studio-open'); document.body.style.top = '';
+    zoomLevel = 1; updateZoomLayout();               // restore the exact page height first, then the scroll position
+    window.scrollTo(0, savedScrollY); requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+  }
+  document.getElementById('fsBtn').classList.toggle('on', on);
+  zoomLevel = 1; applyZoomUI(); wrap.scrollLeft = 0; wrap.scrollTop = 0;
+  updateZoomLayout(); requestAnimationFrame(updateZoomLayout); setTimeout(updateZoomLayout, 80);
+  sfx('open');
+}
+
+// ── DRAWING PROMPT DICE ──
+const PROMPTS = {
+  en: ["a sea bunny with a tiny sword", "what your mood looks like as a creature", "a frog running late for work", "your favorite snack with eyes", "a tiny wizard", "a cat who runs a bakery", "the moon's night off", "a cloud that's scared of rain", "a robot learning to dance", "your dream treehouse", "a ghost who is afraid of humans", "a sleepy dragon in a teacup", "a mushroom town at night", "a bunny astronaut", "what Monday looks like", "a pirate duck", "a snail with a jetpack", "your pet as a superhero", "a tiny house inside a pumpkin", "the sea bunny's secret hideout"],
+  sr: ["morski zec sa sićušnim mačem", "kako tvoje raspoloženje izgleda kao stvorenje", "žaba koja kasni na posao", "tvoja omiljena grickalica sa očima", "sićušni čarobnjak", "mačka koja vodi pekaru", "slobodna noć za mesec", "oblak koji se boji kiše", "robot koji uči da pleše", "tvoja kuća na drvetu iz snova", "duh koji se plaši ljudi", "pospani zmaj u šolji za čaj", "grad pečuraka noću", "zec astronaut", "kako izgleda ponedeljak", "pirat patka", "puž sa mlaznim rancem", "tvoj ljubimac kao superheroj", "sićušna kuća unutar bundeve", "tajno skrovište morskog zeca"]
+};
+let promptBag = [], promptIdx = -1;
+function rollPrompt() {
+  if (!promptBag.length) { promptBag = PROMPTS.en.map((_, i) => i).sort(() => Math.random() - .5); if (promptBag[promptBag.length - 1] === promptIdx) promptBag.reverse(); }
+  promptIdx = promptBag.pop();
+  const btn = document.getElementById('diceBtn'); btn.classList.remove('roll'); void btn.offsetWidth; btn.classList.add('roll');
+  renderPrompt(true); sfx('dice');
+}
+function renderPrompt(pop) {
+  if (promptIdx < 0) return;
+  const pill = document.getElementById('promptPill'); pill.hidden = false;
+  pill.textContent = '✦ ' + (PROMPTS[LANG] || PROMPTS.en)[promptIdx];
+  if (pop) { pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop'); }
+}
+
+// ── HERO STAR easter egg ──
+const EGGS = {
+  en: ["✨ sea bunny blessing!", "blip!", "you found me ✦", "pssst… draw something!", "the bunny approves", "✦ sparkle +1"],
+  sr: ["✨ blagoslov morskog zeca!", "blip!", "pronašao si me ✦", "pst… nacrtaj nešto!", "zec odobrava", "✦ sjaj +1"]
+};
+function floatEgg(x, y) {
+  const list = EGGS[LANG] || EGGS.en;
+  const el = document.createElement('div'); el.className = 'egg'; el.textContent = list[Math.floor(Math.random() * list.length)];
+  el.style.left = Math.max(90, Math.min(innerWidth - 90, x)) + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
+}
+(function () {
+  const star = document.getElementById('heroStar'); if (!star) return;
+  function pop() {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (star.animate && !reduce) star.animate(
+      [{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(360deg) scale(1.35)', offset: .5 }, { transform: 'rotate(720deg) scale(1)' }],
+      { duration: 900, easing: 'cubic-bezier(.2,.9,.3,1.1)', composite: 'add' });
+    const r = star.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (window.sparkleBurst) sparkleBurst(cx, cy, 16);
+    floatEgg(cx, cy + 10); sfx('star');
+  }
+  star.addEventListener('click', pop);
+  star.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pop(); } });
+})();
+
+
 initStudio();
 </script>
 
@@ -1011,7 +1501,7 @@ async function doSend() {
     layers.forEach(l => l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height));
     bgColorPicker.value = '#fffdf8';
     renderAllLayers(); saveHistory(); hasDrawn = false;
-    fireConfetti();
+    fireConfetti(); if (window.sfx) sfx('send');
   } catch(e) {
     sendAnim.classList.remove('show'); card.style.display = '';
     showStatus('error', `${t('failed')} ${e.text||e.message||'unknown error'}`);
@@ -1053,7 +1543,7 @@ const I18N = {
     optional:'// optional (auto-saves locally)', hint:'// Ctrl+Z undo · pixel-accurate cursor', layers_hdr:'layers (top = front)', drag_hint:'drag ☰ to reorder',
     anon:"you're <strong>anonymous</strong> by default.<br/>only i'll see this", imgbb:'(drawings are hosted on ImgBB and auto-deleted after {t})',
     save_drawing:'save drawing', send:'send blip', layers:'layers', ready:'ready to send?', save_img:'save image', edit_more:'edit more',
-    footer:'blipbox — messages go straight to me',
+    footer:'blipbox — messages go straight to me', idea:'need an idea?', studio_mode:'studio mode', exit:'exit',
     draw_first:'✗ draw something first!', write_first:'✗ write something first!', sent:"blip sent! i'll see it.",
     cooldown:'✗ slow down — try again in {s}s', uploading:'uploading...', sending:'sending your blip...', failed:'✗ failed:'
   },
@@ -1062,7 +1552,7 @@ const I18N = {
     optional:'// opciono (automatski se čuva lokalno)', hint:'// Ctrl+Z poništi · kursor tačan do na piksel', layers_hdr:'slojevi (gore = napred)', drag_hint:'prevuci ☰ za promenu redosleda',
     anon:'ti si <strong>anoniman</strong> podrazumevano.<br/>samo ja ovo vidim', imgbb:'(crteži se čuvaju na ImgBB i automatski brišu posle {t})',
     save_drawing:'sačuvaj crtež', send:'pošalji blip', layers:'slojevi', ready:'spreman za slanje?', save_img:'sačuvaj sliku', edit_more:'uredi još',
-    footer:'blipbox — poruke idu pravo meni',
+    footer:'blipbox — poruke idu pravo meni', idea:'treba ti ideja?', studio_mode:'studio režim', exit:'izađi',
     draw_first:'✗ prvo nešto nacrtaj!', write_first:'✗ prvo nešto napiši!', sent:'blip poslat! videću ga.',
     cooldown:'✗ polako — pokušaj ponovo za {s}s', uploading:'otpremanje...', sending:'šaljem tvoj blip...', failed:'✗ neuspešno:'
   }
@@ -1096,7 +1586,7 @@ function applyLang(){
   document.getElementById('langToggle').textContent = LANG === 'sr' ? 'SR' : 'EN';
   renderConfigText();
 }
-function toggleLang(){ LANG = LANG === 'en' ? 'sr' : 'en'; try { localStorage.setItem('blipbox_lang', LANG); } catch(e) {} applyLang(); }
+function toggleLang(){ LANG = LANG === 'en' ? 'sr' : 'en'; try { localStorage.setItem('blipbox_lang', LANG); } catch(e) {} applyLang(); if (window.renderPrompt) renderPrompt(false); }
 applyLang();
 </script>
 <!-- ============================================================
@@ -1147,7 +1637,7 @@ applyLang();
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || e.buttons) return;
       const now = performance.now(); if (now - last < 80) return; last = now;
-      if (e.target.closest && e.target.closest('.studio-canvas-wrap, textarea')) return;
+      if (e.target.closest && e.target.closest('.studio-canvas-wrap, textarea, .studio-full')) return;
       spawn('tr', e.clientX + rnd(-6,6), e.clientY + rnd(-6,6), rnd(6, 12), pick(), '', 720);
     });
   }
